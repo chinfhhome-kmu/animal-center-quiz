@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>使用者說明會｜線上閱讀與測驗</title>
+<style>
+  :root{--ground:#EEF2F3;--surface:#FFF;--ink:#17252B;--muted:#586970;--line:#D2DBDE;--teal:#1E7F93;--teal-ink:#145B6A;--teal-soft:#DDEEF1;--ok:#16705A;--ok-soft:#D8EBE4;--alert:#AC4034;--alert-soft:#F6DFDC;--hl:#FFF0A8}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  html{scroll-padding-top:120px}
+  body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:780px;margin:0 auto;padding:16px 16px 96px}
+  header.top{border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+  .eyebrow{font-size:.84rem;color:var(--muted)}
+  h1{font-size:1.45rem;line-height:1.3;margin:2px 0 0} h2{font-size:1.25rem;line-height:1.4;margin:0 0 10px}
+  .who{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.92rem;margin-top:6px}
+  .link{background:none;border:0;padding:6px 0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+  label.f{display:block;font-size:.92rem;color:var(--muted);margin:14px 0 4px}
+  input[type=text],input[type=email]{width:100%;font:inherit;padding:11px 12px;border:1px solid #B5C2C7;border-radius:8px;background:#fff;color:var(--ink)}
+  .btn{display:block;width:100%;font:inherit;font-weight:700;padding:14px;border-radius:10px;border:0;background:var(--ink);color:#fff;cursor:pointer;margin-top:16px}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid #B5C2C7;margin-top:10px}
+  .btn.go{background:var(--teal)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .msg{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.95rem}
+  .msg.err{background:var(--alert-soft);color:var(--alert)}.msg.ok{background:var(--ok-soft);color:var(--ok)}.msg.tip{background:var(--teal-soft);color:var(--teal-ink)}
+  .steps{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:.86rem}
+  .steps li{flex:1;text-align:center;padding:6px 4px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .steps li.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}.steps li.done{background:var(--ok-soft);border-color:var(--ok-soft);color:var(--ok)}
+  dialog{border:0;border-radius:14px;padding:20px;max-width:440px;width:calc(100% - 32px);color:var(--ink)}dialog::backdrop{background:rgba(23,37,43,.6)}
+  dialog h3{margin:0 0 6px}dialog p{margin:8px 0 0}
+  #zoom{max-width:none;width:100vw;height:100vh;max-height:none;border-radius:0;padding:0;background:#111;overflow:auto}
+  #zoom img{display:block;min-width:100%;max-width:none;margin:auto}#zoom button{position:fixed;top:10px;right:10px;font:inherit;font-weight:700;padding:8px 14px;border-radius:999px;border:0;background:#fff;cursor:pointer}
+
+  /* 閱讀 */
+  .bar{position:sticky;top:0;z-index:5;background:var(--ground);padding:8px 0 10px;margin-bottom:6px}
+  .bar .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.92rem}
+  .bar b{font-variant-numeric:tabular-nums}.bar .t b{font-size:1.15rem}
+  .meter{height:8px;border-radius:999px;background:#D5DEE1;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s}
+  .meter.p i{background:var(--ink)}
+  .bar .hint{font-size:.84rem;color:var(--muted);margin-top:4px}.bar .hint.ok{color:var(--ok);font-weight:700}.bar .hint.warn{color:var(--alert)}
+  .pgsel{font:inherit;font-size:.92rem;padding:6px 8px;border:1px solid #B5C2C7;border-radius:8px;background:#fff;max-width:100%}
+  .nav{display:flex;gap:10px;margin-top:8px}.nav .btn{margin-top:0}
+  .src{font-size:.82rem;color:var(--muted);margin:0 0 6px}
+  .lec h3{font-size:1.08rem;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--teal)}
+  .lec h3:first-child{margin-top:0}
+  .lec p{margin:8px 0}.lec ul,.lec ol{margin:8px 0;padding-left:1.4em}.lec li{margin:5px 0}.lec li>ul,.lec li>ol{margin:4px 0}
+  .lec mark{background:var(--hl);padding:0 2px;border-radius:3px}
+  .lec .lead{color:var(--muted)}
+  .lec .note{background:var(--teal-soft);color:var(--teal-ink);border-radius:8px;padding:10px 14px;margin:12px 0}.lec .note p{margin:4px 0}
+  .lec .cap{font-size:.84rem;color:var(--muted)}
+  .lec table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem}
+  .lec th,.lec td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  .lec th{background:#F2F6F7;white-space:nowrap;font-weight:700}.lec table.num td:last-child{text-align:center}
+  .lec figure{margin:16px 0;text-align:center}.lec figure.narrow img{max-width:min(100%,420px)}
+  .lec img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;background:#fff}
+  .lec figcaption{font-size:.86rem;color:var(--muted);margin-top:4px}
+  .lec .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.lec .pair figure{margin:8px 0}
+  @media (max-width:520px){.lec .pair{grid-template-columns:1fr}.lec th{white-space:normal;min-width:4.8em}.lec th,.lec td{padding:7px 8px}}
+
+  /* 測驗 */
+  .q{border-top:1px solid var(--line);padding:16px 0}.q:first-of-type{border-top:0;padding-top:4px}
+  .q .t{font-weight:700;white-space:pre-line;margin-bottom:8px}.q .t small{font-weight:400;color:var(--muted)}
+  .q.miss{background:var(--alert-soft);margin:0 -10px;padding:16px 10px;border-radius:8px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #B5C2C7;border-radius:9px;margin-top:6px;cursor:pointer;background:#fff}
+  .opt input{flex:none;width:20px;height:20px;margin:4px 0 0;accent-color:var(--ink)}
+  .opt:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#F2F6F7}
+  .count{position:sticky;bottom:0;background:var(--ground);padding:10px 0 12px;margin-top:8px}
+  .count .btn{margin-top:6px}
+  .score{text-align:center;padding:10px 0}.score b{display:block;font-size:3.2rem;line-height:1.1;font-variant-numeric:tabular-nums}.score span{color:var(--muted)}
+  .badge{display:inline-block;font-weight:700;border-radius:999px;padding:6px 18px;margin-top:10px}.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.no{background:var(--alert-soft);color:var(--alert)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.95rem;margin:14px 0 0}.kv dt{color:var(--muted)}.kv dd{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow" id="org"></div>
+    <h1 id="ttl">使用者說明會</h1>
+    <div class="who" id="who" hidden><span id="whoName"></span><button class="link" id="out">不是你？登出</button></div>
+  </header>
+  <main id="main"><p class="msg tip">載入中…</p></main>
+</div>
+<dialog id="dlg"><h3 id="dT"></h3><div id="dB"></div><button class="btn" id="dY"></button><button class="btn sec" id="dN">取消</button></dialog>
+<dialog id="zoom"><button id="zx">關閉</button><img id="zi" alt=""></dialog>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="lecture.js"></script>
+<script>
+const L = window.LECTURE || [];
+let token = store.get('token'), S = null, view = 'read';
+let cur = 1, seen = 0, sec = 0, beating = false, lastBeat = 0, offline = false, tick = null;
+let QZ = null, ANS = {};
+
+$('org').textContent = (window.QUIZ_ORG || '') + (DEMO ? '　［示範模式，不會記錄成績］' : '');
+$('ttl').textContent = window.QUIZ_TITLE || '使用者說明會';
+
+function ask(title, html, yes, no) {
+  $('dT').textContent = title; $('dB').innerHTML = html; $('dY').textContent = yes; $('dN').textContent = no || '取消';
+  return new Promise(res => { $('dY').onclick = () => $('dlg').close('y'); $('dN').onclick = () => $('dlg').close('n');
+    $('dlg').onclose = () => res($('dlg').returnValue === 'y'); $('dlg').returnValue = ''; $('dlg').showModal(); });
+}
+function showErr(box, e) { box.className = 'msg err'; box.textContent = e.message; box.hidden = false; box.scrollIntoView({ block: 'center' }); }
+function logout() { token = null; S = null; QZ = null; ANS = {}; seen = 0; sec = 0; cur = 1; ['token', 'page', 'draft'].forEach(store.del); stopTimer(); route(); }
+function authLost(e) { if (e && e.code === 'AUTH') { logout(); return true; } return false; }
+const steps = n => `<ol class="steps">${['1 登入', '2 閱讀講義', '3 測驗'].map((t, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}">${t}</li>`).join('')}</ol>`;
+const need = () => (S.minMin || 15) * 60;
+const pages = () => Math.min(L.length, S.pages || L.length) || L.length;
+const readDone = () => S.read.done;
+
+function route() {
+  window.scrollTo(0, 0);
+  $('who').hidden = !S;
+  if (S) $('whoName').textContent = S.me.name + (S.me.sid ? '（' + S.me.sid + '）' : '');
+  if (!token || !S) return vLogin();
+  if (S.quiz.pass && view !== 'read') return vPassed();
+  if (view === 'quiz') return vQuiz();
+  if (view === 'result') return vPassed();
+  return vRead();
+}
+
+// ───────── 1 登入 ─────────
+function vLogin() {
+  stopTimer();
+  const p = store.get('profile') || {};
+  $('main').innerHTML = `${steps(1)}
+  <form class="card" id="f" novalidate>
+    <h2>請先填寫個人資料</h2>
+    <p style="margin:0;color:var(--muted);font-size:.94rem">資料僅用於本次說明會的出席與成績登錄。中途離開後，用同一組資料再登入，可以接續原本的進度。</p>
+    <label class="f" for="name">姓名</label><input type="text" id="name" autocomplete="name" maxlength="30" value="${esc(p.name)}">
+    <label class="f" for="sid">職號／學號<span style="color:var(--ink)">（校外人員沒有可不填）</span></label><input type="text" id="sid" autocomplete="off" maxlength="30" value="${esc(p.sid)}">
+    <label class="f" for="unit">單位／系所</label><input type="text" id="unit" autocomplete="organization" maxlength="60" value="${esc(p.unit)}">
+    <label class="f" for="email">E-mail</label><input type="email" id="email" autocomplete="email" inputmode="email" maxlength="80" value="${esc(p.email)}">
+    <div class="msg" id="m" hidden></div>
+    <button class="btn" id="go">開始閱讀講義</button>
+  </form>
+  <p class="msg tip" id="rule" hidden></p>`;
+  call({ action: 'status' }).then(o => {
+    const r = $('rule'); if (!r) return;
+    r.hidden = false;
+    r.innerHTML = o.open ? `流程：閱讀講義至少 <b>${o.minMin} 分鐘</b>並看到最後一頁 → 測驗達 <b>${o.pass} 分</b>通過。` : '本梯次目前沒有開放，請洽現場工作人員。';
+    if (!o.open) r.className = 'msg err';
+  }).catch(e => { const r = $('rule'); if (r) { r.hidden = false; r.className = 'msg err'; r.textContent = e.message; } });
+  $('f').onsubmit = async ev => {
+    ev.preventDefault();
+    const d = { action: 'login', name: $('name').value.trim(), sid: $('sid').value.trim(), unit: $('unit').value.trim(), email: $('email').value.trim() };
+    if (!d.name || !d.unit || !d.email) return showErr($('m'), new Error('姓名、單位／系所、E-mail 都要填'));
+    $('go').disabled = true; $('go').textContent = '登入中…';
+    try {
+      const o = await call(d);
+      store.set('profile', { name: d.name, sid: d.sid, unit: d.unit, email: d.email });
+      token = o.token; store.set('token', token); S = o; view = S.quiz.pass ? 'result' : 'read'; route();
+    } catch (e) { showErr($('m'), e); $('go').disabled = false; $('go').textContent = '開始閱讀講義'; }
+  };
+}
+
+// ───────── 2 閱讀 ─────────
+function vRead() {
+  const n = pages();
+  seen = Math.max(seen, S.read.page || 0); sec = Math.max(sec, S.read.sec || 0);
+  // 回到上次看的那一頁，但不能超過已讀進度的下一頁（同一支裝置換人登入時，不會沿用前一個人的頁碼）
+  cur = Math.min(n, seen + 1, Math.max(1, store.get('page') || seen || 1));
+  $('main').innerHTML = `${steps(2)}
+  <div class="bar">
+    <div class="row"><span class="t">閱讀時間 <b id="tm"></b> ／ ${mmss(need())}</span><span>已讀到 <b id="pg"></b> ／ ${n} 頁</span></div>
+    <div class="meter"><i id="mt"></i></div><div class="meter p" style="height:4px;margin-top:3px"><i id="mp"></i></div>
+    <div class="hint" id="hint"></div>
+  </div>
+  <article class="card">
+    <select class="pgsel" id="sel" aria-label="跳到已讀過的頁"></select>
+    <h2 id="st" style="margin-top:12px"></h2><p class="src" id="ss"></p>
+    <div class="lec" id="lec"></div>
+  </article>
+  <div class="nav"><button class="btn sec" id="prev">← 上一頁</button><button class="btn" id="next">下一頁 →</button></div>
+  <button class="btn go" id="quiz">開始測驗</button>`;
+  $('prev').onclick = () => show(cur - 1);
+  $('next').onclick = () => show(cur + 1);
+  $('sel').onchange = () => show(Number($('sel').value));
+  $('quiz').onclick = toQuiz;
+  $('lec').onclick = ev => { if (ev.target.tagName === 'IMG') { $('zi').src = ev.target.src; $('zoom').showModal(); } };
+  show(cur, true); startTimer();
+}
+function show(p, first) {
+  const n = pages(); cur = Math.min(n, Math.max(1, p)); store.set('page', cur);
+  const s = L[cur - 1];
+  $('st').textContent = cur + '. ' + s.t; $('ss').textContent = '原講義第 ' + s.src + ' 頁'; $('lec').innerHTML = s.html;
+  const reached = cur > seen; seen = Math.max(seen, cur);
+  $('sel').innerHTML = L.slice(0, n).map((x, i) => `<option value="${i + 1}" ${i + 1 > seen ? 'disabled' : ''} ${i + 1 === cur ? 'selected' : ''}>第 ${i + 1} 頁　${esc(x.t)}</option>`).join('');
+  $('prev').disabled = cur === 1; $('next').hidden = cur === n;
+  paint(); if (!first) window.scrollTo(0, 0);
+  if (reached && cur === n) beat(false);          // 一到最後一頁就回報，不用等下一次計時
+}
+function paint() {
+  if (!$('tm')) return;
+  const n = pages(), t = need(), okT = sec >= t, okP = seen >= n;
+  $('tm').textContent = mmss(sec); $('pg').textContent = seen;
+  $('mt').style.width = Math.min(100, sec / t * 100) + '%'; $('mp').style.width = Math.min(100, seen / n * 100) + '%';
+  const h = $('hint'); h.className = 'hint';
+  if (readDone()) { h.textContent = '已完成閱讀，可以開始測驗。'; h.classList.add('ok'); }
+  else if (offline) { h.textContent = '連線不穩，時間暫時沒有記到，恢復後會自動繼續。'; h.classList.add('warn'); }
+  else if (!okT && !okP) h.textContent = `還要閱讀 ${mmss(t - sec)}，並看到最後一頁。離開這個畫面時計時會暫停。`;
+  else if (!okT) h.textContent = `已看到最後一頁，還要閱讀 ${mmss(t - sec)}。可以回頭複習前面的內容。`;
+  else if (!okP) h.textContent = '閱讀時間已足夠，請繼續看到最後一頁。';
+  else h.textContent = '確認中…';
+  const q = $('quiz'); q.disabled = !readDone();
+  q.textContent = readDone() ? (S.quiz.pass ? '查看測驗結果' : '開始測驗') : '完成閱讀後才能測驗';
+}
+function startTimer() {
+  stopTimer(); let last = Date.now();
+  tick = setInterval(() => {
+    const now = Date.now(), dt = (now - last) / 1000; last = now;
+    if (document.hidden || view !== 'read') return;
+    if (!readDone() && !offline && dt < 3) sec += dt;
+    paint();
+    const due = (S.beatSec || 30) * 1000;
+    const want = !readDone() && sec >= need() && seen >= pages();      // 畫面上已達標，立刻向後端確認
+    if (now - lastBeat >= due || (want && now - lastBeat > 4000)) beat(false);
+  }, 1000);
+  beat(true);
+}
+function stopTimer() { clearInterval(tick); tick = null; }
+async function beat(fresh) {
+  if (beating || !token || view !== 'read') return;
+  if (readDone() && seen <= S.read.page) { lastBeat = Date.now(); return; }       // 已完成就不用再回報
+  beating = true; lastBeat = Date.now();
+  try {
+    const o = await call({ action: 'beat', token, page: seen, fresh: !!fresh }, 2);
+    offline = false; S.read = o.read; sec = o.read.sec; seen = Math.max(seen, o.read.page);
+  } catch (e) { if (authLost(e)) return; offline = true; }
+  finally { beating = false; }
+  paint();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'read' && S) beat(true); });
+
+// ───────── 3 測驗 ─────────
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+async function toQuiz() {
+  if (S.quiz.pass) { view = 'result'; return route(); }
+  const b = $('quiz'); b.disabled = true; b.textContent = '載入題目…';
+  try {
+    const o = await call({ action: 'quiz', token });
+    // 題目與選項都隨機排列；「以上皆是」這類選項固定留在最後
+    QZ = { pass: o.pass, total: o.total, list: shuffle(o.questions).map(q => { const tail = q.opts.filter(x => x.n === q.last); return Object.assign({}, q, { opts: shuffle(q.opts.filter(x => x.n !== q.last)).concat(tail) }); }) };
+    ANS = {}; view = 'quiz'; stopTimer(); route();
+  } catch (e) { if (authLost(e)) return; b.disabled = false; paint(); await ask('現在還不能測驗', '<p>' + esc(e.message) + '</p>', '知道了', '關閉'); }
+}
+function vQuiz() {
+  if (!QZ) { view = 'read'; return route(); }
+  $('main').innerHTML = `${steps(3)}
+  <div class="card">
+    <h2>測驗</h2>
+    <p style="margin:0;color:var(--muted);font-size:.94rem">共 ${QZ.list.length} 題，滿分 ${QZ.total} 分，達 <b>${QZ.pass} 分</b>通過。沒通過可以重新作答，次數不限。</p>
+    ${QZ.list.map((q, i) => `<div class="q" id="q${esc(q.id)}"><div class="t">${i + 1}. ${esc(q.q)} <small>（${q.multi ? '複選，' : ''}${q.pts} 分）</small></div>
+      ${q.opts.map(o => `<label class="opt"><input type="${q.multi ? 'checkbox' : 'radio'}" name="q${esc(q.id)}" value="${o.n}"><span>${esc(o.t)}</span></label>`).join('')}</div>`).join('')}
+    <div class="msg" id="m" hidden></div>
+  </div>
+  <div class="count"><div style="display:flex;justify-content:space-between;align-items:center;font-size:.92rem;color:var(--muted)"><span id="cnt"></span><button class="link" id="back" style="padding:0">回到講義</button></div><button class="btn go" id="send">送出答案</button></div>`;
+  const count = () => {
+    QZ.list.forEach(q => { ANS[q.id] = [...document.querySelectorAll(`input[name="q${CSS.escape(q.id)}"]:checked`)].map(x => Number(x.value)); if (ANS[q.id].length) $('q' + q.id).classList.remove('miss'); });
+    $('cnt').textContent = `已作答 ${QZ.list.filter(q => ANS[q.id].length).length} ／ ${QZ.list.length} 題`;
+  };
+  $('main').oninput = count; count();
+  $('back').onclick = async () => { if (await ask('回到講義？', '<p>目前勾選的答案不會保留，回來時題目順序也會重新排列。</p>', '回到講義', '繼續作答')) { $('main').oninput = null; view = 'read'; route(); } };
+  $('send').onclick = async () => {
+    count();
+    const miss = QZ.list.filter(q => !ANS[q.id].length);
+    if (miss.length) { miss.forEach(q => $('q' + q.id).classList.add('miss')); $('q' + miss[0].id).scrollIntoView({ block: 'center' }); return showErrKeep(`還有 ${miss.length} 題沒作答（已標紅）`); }
+    if (!await ask('確定送出？', '<p>送出後會立即計分，這一次的答案不能再修改。</p>', '送出', '再檢查一下')) return;
+    const b = $('send'); b.disabled = true; b.textContent = '計分中…';
+    try {
+      const o = await call({ action: 'submit', token, answers: ANS });
+      S.quiz = { tries: o.tries, last: o.score, best: o.best, pass: o.passed }; S._last = o;
+      $('main').oninput = null; view = 'result'; route();
+    } catch (e) { if (authLost(e)) return; b.disabled = false; b.textContent = '送出答案'; showErrKeep(e.message); }
+  };
+}
+function showErrKeep(t) { const m = $('m'); m.className = 'msg err'; m.textContent = t; m.hidden = false; }
+
+function vPassed() {
+  stopTimer();
+  const o = S._last, q = S.quiz, passNow = o ? o.pass : q.pass;
+  const score = o ? o.score : q.best, total = o ? o.total : null, line = S.pass;
+  $('main').innerHTML = `${steps(passNow || q.pass ? 4 : 3)}
+  <div class="card">
+    <div class="score"><span>${o ? '本次得分' : '最高分'}</span><b>${score === null || score === undefined ? '—' : score}</b><span>${total ? '滿分 ' + total + '，' : ''}${line} 分通過</span><br>
+      <span class="badge ${passNow ? 'ok' : 'no'}">${passNow ? '通過' : '未通過'}</span></div>
+    ${passNow ? `<p class="msg ok">恭喜通過測驗，成績已經登錄。可以把這個畫面出示給現場工作人員，之後即可關閉網頁。</p>`
+      : `<p class="msg tip">${q.pass ? '這一次沒有達到及格分數，不過你先前已經通過，成績以最高分登錄。' : '這一次沒有達到及格分數。可以先回講義複習，再重新測驗；次數不限，成績以最高分登錄。'}</p>`}
+    <dl class="kv"><dt>姓名</dt><dd>${esc(S.me.name)}</dd><dt>職號／學號</dt><dd>${esc(S.me.sid) || '（未填）'}</dd><dt>單位／系所</dt><dd>${esc(S.me.unit)}</dd><dt>梯次</dt><dd>${esc(S.session)}</dd><dt>作答次數</dt><dd>${q.tries}</dd><dt>最高分</dt><dd>${q.best === null ? '—' : q.best}</dd></dl>
+    ${q.pass ? '' : '<button class="btn go" id="again">重新測驗</button>'}
+    <button class="btn sec" id="back">回到講義</button>
+  </div>`;
+  $('back').onclick = () => { S._last = null; view = 'read'; route(); };
+  if ($('again')) $('again').onclick = async () => {
+    const b = $('again'); b.disabled = true; b.textContent = '載入題目…'; S._last = null;
+    try {
+      const r = await call({ action: 'quiz', token });
+      QZ = { pass: r.pass, total: r.total, list: shuffle(r.questions).map(x => { const tail = x.opts.filter(y => y.n === x.last); return Object.assign({}, x, { opts: shuffle(x.opts.filter(y => y.n !== x.last)).concat(tail) }); }) };
+      ANS = {}; view = 'quiz'; route();
+    } catch (e) { if (authLost(e)) return; b.disabled = false; b.textContent = '重新測驗'; ask('現在還不能測驗', '<p>' + esc(e.message) + '</p>', '知道了', '關閉'); }
+  };
+}
+
+$('out').onclick = async () => { if (await ask('要登出嗎？', '<p>進度已經記錄在系統裡，用同一組資料再登入就能接續。</p>', '登出')) logout(); };
+$('zx').onclick = () => $('zoom').close();
+$('zoom').onclick = ev => { if (ev.target.id === 'zoom') $('zoom').close(); };
+
+boot(async () => {
+  if (!L.length) { $('main').innerHTML = '<p class="msg err">講義內容沒有載入（lecture.js），請通知承辦人。</p>'; return; }
+  if (!READY) { $('main').innerHTML = '<p class="msg err">系統還沒接上後端，請承辦人確認 config.js 的網址。<br>想先預覽畫面，可以在網址後面加上 <b>?demo=1</b>。</p>'; return; }
+  if (token) {
+    try { S = await call({ action: 'me', token }); view = S.quiz.pass ? 'result' : 'read'; }
+    catch (e) { token = null; S = null; store.del('token'); }
+  }
+  route();
+});
+</script>
+</body>
+</html>

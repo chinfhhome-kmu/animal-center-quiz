@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>使用者說明會｜教師頁</title>
+<style>
+  :root{--ground:#EEF2F3;--surface:#FFF;--ink:#17252B;--muted:#586970;--line:#D2DBDE;--teal:#1E7F93;--teal-soft:#DDEEF1;--teal-ink:#145B6A;--ok:#16705A;--ok-soft:#D8EBE4;--alert:#AC4034;--alert-soft:#F6DFDC;--warn-soft:#FBEFD0;--warn:#7A5A10}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.55 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+  h1{font-size:1.3rem;margin:0} h2{font-size:1.05rem;margin:22px 0 8px}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .mut{color:var(--muted);font-size:.88rem}
+  .btn{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid #B5C2C7;background:#fff;color:var(--ink);cursor:pointer}
+  .btn.p{background:var(--ink);border-color:var(--ink);color:#fff}.btn.stop{background:var(--alert);border-color:var(--alert);color:#fff}.btn[disabled]{opacity:.5;cursor:wait}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+  input[type=password],input[type=search]{font:inherit;padding:9px 11px;border:1px solid #B5C2C7;border-radius:8px;background:#fff;color:var(--ink)}
+  .msg{border-radius:8px;padding:9px 12px;margin-top:10px}.msg.err{background:var(--alert-soft);color:var(--alert)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .tile span{display:block;color:var(--muted);font-size:.86rem}.tile b{font-size:1.9rem;line-height:1.2;font-variant-numeric:tabular-nums}.tile small{color:var(--muted)}
+  .state{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .pill{display:inline-block;font-weight:700;font-size:.84rem;border-radius:999px;padding:3px 11px;white-space:nowrap;background:var(--ground);color:var(--muted)}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.no{background:var(--alert-soft);color:var(--alert)}.pill.go{background:var(--teal-soft);color:var(--teal-ink)}.pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:860px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:.84rem;color:var(--muted);font-weight:700;background:#F5F8F9;position:sticky;top:0;white-space:nowrap}
+  td.n{font-variant-numeric:tabular-nums;white-space:nowrap}tr:last-child td{border-bottom:0}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#C3CDD1;margin-right:6px}.dot.on{background:var(--ok)}
+  .mini{height:6px;border-radius:999px;background:#D5DEE1;overflow:hidden;width:90px;margin-top:4px}.mini i{display:block;height:100%;background:var(--teal)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+  dialog{border:0;border-radius:14px;padding:20px;max-width:440px;width:calc(100% - 32px);color:var(--ink)}dialog::backdrop{background:rgba(23,37,43,.6)}
+  #qr{max-width:none;width:100vw;height:100vh;max-height:none;border-radius:0;text-align:center}#qr[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  #qr h2{font-size:2.2rem;margin:0}#qr .u{font-size:1.4rem;word-break:break-all}#qr .r{font-size:1.25rem;color:var(--muted)}#qrc{padding:16px;background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="ttl">使用者說明會　教師頁</h1>
+    <div class="bar" id="hb" hidden><span class="mut" id="st"></span><button class="btn p" id="qb">投影 QR code</button><button class="btn" id="csv">下載 CSV</button><button class="btn" id="rf">重新整理</button><button class="btn" id="lo">登出</button></div></header>
+  <main id="main"></main>
+</div>
+<dialog id="qr"><h2 id="qt"></h2><div id="qrc"></div><div class="u" id="qu"></div><div class="r" id="qo"></div><button class="btn" id="qx">關閉</button></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+let token = store.get('ttoken'), D = null, timer = null, filter = 'all', kw = '';
+$('ttl').textContent = (window.QUIZ_TITLE || '使用者說明會') + '　教師頁' + (DEMO ? '［示範模式］' : '');
+const studentUrl = () => { const u = new URL('index.html', location.href); u.search = DEMO ? '?demo=1' : ''; return u.href.replace(/index\.html(?=$|\?)/, ''); };
+
+function vLogin(msg) {
+  clearInterval(timer); $('hb').hidden = true;
+  $('main').innerHTML = `<form class="card" id="f" style="max-width:420px"><h2 style="margin-top:0">教師登入</h2>
+    <p class="mut">密碼在 Google 試算表「設定」分頁的「教師密碼」。這一頁會顯示學員個資與成績，請不要投影（QR code 畫面除外）。</p>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="教師密碼" style="width:100%">
+    <div class="msg err" id="m" ${msg ? '' : 'hidden'}>${esc(msg || '')}</div>
+    <button class="btn p" style="margin-top:12px;width:100%;padding:12px">登入</button></form>`;
+  $('f').onsubmit = async ev => {
+    ev.preventDefault();
+    try { const o = await call({ action: 't_login', password: $('pw').value }); token = o.token; store.set('ttoken', token); await load(); start(); }
+    catch (e) { $('m').hidden = false; $('m').textContent = e.message; }
+  };
+}
+async function load() {
+  try { D = await call({ action: 't_data', token }, 2); $('st').textContent = '更新於 ' + D.now + '，每 15 秒自動更新'; render(); }
+  catch (e) { if (e.code === 'AUTH') { token = null; store.del('ttoken'); vLogin(e.message === '請重新登入' ? '' : e.message); } else $('st').textContent = '更新失敗：' + e.message; }
+}
+function start() { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && token && !$('qr').open) load(); }, 15000); }
+
+// 沒填職號的人（校外人員）後端以「校外-E-mail」辨識，畫面上只顯示「未填」
+const sidText = s => String(s).startsWith('校外-') ? '' : s;
+const stageCls ={ '已通過': 'ok', '測驗未通過': 'no', '可以測驗': 'go', '閱讀中': '' };
+function render() {
+  if (!D) return;
+  $('hb').hidden = false;
+  const c = D.cfg, P = D.people, n = P.length;
+  const cnt = s => P.filter(p => p.stage === s).length;
+  const passed = cnt('已通過'), odd = P.filter(p => p.match !== '在名單').length;
+  const list = P.filter(p => (filter === 'all' || (filter === 'odd' ? p.match !== '在名單' : p.stage === filter)) && (!kw || (p.name + p.sid + p.unit + p.mail).toLowerCase().includes(kw)));
+  const focus = document.activeElement && document.activeElement.id === 'kw';
+  $('main').innerHTML = `
+  <div class="card state">
+    <div><b>${esc(c.session)}</b>　<span class="pill ${c.open ? 'ok' : 'no'}">${c.open ? '開放中' : '已關閉'}</span>
+      <div class="mut">閱讀滿 ${c.minMin} 分鐘並看到第 ${c.pages} 頁才能測驗；滿分 ${c.total}，${c.pass} 分通過。關閉後學員無法登入與送出測驗。</div></div>
+    <button class="btn ${c.open ? 'stop' : 'p'}" id="tg">${c.open ? '關閉測驗' : '開放測驗'}</button>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span>已登入</span><b>${n}</b> <small>${D.rosterCount ? '／名單 ' + D.rosterCount + ' 人' : '人'}</small></div>
+    <div class="tile"><span>閱讀中</span><b>${cnt('閱讀中')}</b></div>
+    <div class="tile"><span>可以測驗</span><b>${cnt('可以測驗')}</b></div>
+    <div class="tile"><span>測驗未通過</span><b>${cnt('測驗未通過')}</b></div>
+    <div class="tile"><span>已通過</span><b>${passed}</b> <small>${n ? Math.round(passed / n * 100) + '%' : ''}</small></div>
+    <div class="tile"><span>名單需確認</span><b>${odd}</b></div>
+  </div>
+  <h2>學員進度與成績</h2>
+  <div class="bar" style="margin-bottom:8px">
+    ${[['all', '全部'], ['閱讀中', '閱讀中'], ['可以測驗', '可以測驗'], ['測驗未通過', '未通過'], ['已通過', '已通過'], ['odd', '名單需確認']].map(x => `<button class="btn ${filter === x[0] ? 'p' : ''}" data-f="${x[0]}">${x[1]}</button>`).join('')}
+    <input type="search" id="kw" placeholder="搜尋姓名、職號、單位" value="${esc(kw)}" aria-label="搜尋">
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>姓名</th><th>職號/學號</th><th>單位/系所</th><th>名單比對</th><th>閱讀</th><th>狀態</th><th>作答次數</th><th>最近</th><th>最高分</th><th>登入時間</th></tr></thead>
+    <tbody>${list.length ? list.map(p => `<tr>
+      <td><span class="dot ${p.active ? 'on' : ''}" title="${p.active ? '正在閱讀' : '目前沒有在閱讀畫面'}"></span>${esc(p.name)}<div class="mut">${esc(p.mail)}</div></td>
+      <td class="n">${esc(sidText(p.sid)) || '<span class="mut">未填</span>'}</td><td>${esc(p.unit)}</td>
+      <td>${p.match === '在名單' ? '<span class="pill ok">在名單</span>' : `<span class="pill warn">${esc(p.match)}</span>`}</td>
+      <td class="n">${mmss(p.sec)}　第 ${p.page} 頁<div class="mini"><i style="width:${Math.min(100, p.sec / (c.minMin * 60) * 100)}%"></i></div></td>
+      <td><span class="pill ${stageCls[p.stage] || ''}">${esc(p.stage)}</span></td>
+      <td class="n">${p.tries}</td><td class="n">${p.last === null ? '—' : p.last}</td><td class="n"><b>${p.best === null ? '—' : p.best}</b></td><td class="n">${esc(p.login)}</td></tr>`).join('')
+      : `<tr><td colspan="10" class="mut" style="padding:18px">${n ? '沒有符合條件的學員' : '還沒有人登入'}</td></tr>`}</tbody></table></div>
+  ${D.rosterCount ? `<h2>名單上還沒登入的人（${D.absent.length}）</h2><div class="chips">${D.absent.length ? D.absent.map(a => `<span>${esc(a.name)}　<small class="mut">${esc([sidText(a.sid), a.unit].filter(Boolean).join('・'))}</small></span>`).join('') : '<span class="mut" style="border:0">名單上的人都登入了</span>'}</div>`
+    : '<p class="mut">「名單」分頁目前是空的，所以所有學員都會顯示「非名單」。把學員名單貼到試算表後就會自動比對。</p>'}`;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+  $('kw').oninput = () => { kw = $('kw').value.trim().toLowerCase(); render(); };
+  if (focus) { const k = $('kw'); k.focus(); k.setSelectionRange(k.value.length, k.value.length); }
+  $('tg').onclick = async () => {
+    const b = $('tg'); const to = !D.cfg.open;
+    if (!to && !confirm('關閉後，學員將無法登入，也無法送出測驗。確定關閉？')) return;
+    b.disabled = true;
+    try { await call({ action: 't_open', token, open: to }); await load(); } catch (e) { alert(e.message); b.disabled = false; }
+  };
+}
+
+function qr() {
+  const u = studentUrl();
+  $('qt').textContent = '掃描進入說明會線上閱讀與測驗'; $('qu').textContent = u; $('qrc').innerHTML = '';
+  $('qo').textContent = D ? `閱讀講義至少 ${D.cfg.minMin} 分鐘並看到最後一頁 → 測驗 ${D.cfg.pass} 分通過` : '';
+  const size = Math.max(240, Math.min(window.innerWidth, window.innerHeight) - 330);
+  if (window.QRCode) new QRCode($('qrc'), { text: u, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+  else $('qrc').textContent = 'QR code 元件沒有載入，請直接使用下方網址';
+  $('qr').showModal();
+}
+function csv() {
+  if (!D) return;
+  const head = ['梯次', '職號/學號', '姓名', '單位/系所', 'E-mail', '名單比對', '登入時間', '閱讀分鐘', '已讀到頁', '完成閱讀', '作答次數', '最近一次分數', '最高分', '是否通過', '通過時間'];
+  const rows = D.people.map(p => [D.cfg.session, sidText(p.sid), p.name, p.unit, p.mail, p.match, p.login, Math.floor(p.sec / 6) / 10, p.page, p.readDone ? '是' : '否', p.tries, p.last === null ? '' : p.last, p.best === null ? '' : p.best, p.pass ? '通過' : '未通過', p.passAt || '']);
+  // 文字欄前面加 tab，避免 Excel 把職號的 0 吃掉或把內容當成公式
+  const q = (v, i) => '"' + (i >= 1 && i <= 5 ? '\t' : '') + String(v).replace(/"/g, '""') + '"';
+  const text = '\ufeff' + [head].concat(rows).map(r => r.map(q).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = '說明會成績_' + D.cfg.session.replace(/[\\/:*?"<>|\s]+/g, '_') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('qb').onclick = qr; $('qx').onclick = () => $('qr').close(); $('csv').onclick = csv; $('rf').onclick = load;
+$('lo').onclick = () => { token = null; D = null; store.del('ttoken'); vLogin(); };
+
+boot(async () => {
+  if (!READY) { $('main').innerHTML = '<p class="msg err">系統還沒接上後端，請確認 config.js 的網址。想先預覽畫面，可以在網址後面加上 ?demo=1。</p>'; return; }
+  if (token) { await load(); if (token) start(); } else vLogin();
+});
+</script>
+</body>
+</html>
